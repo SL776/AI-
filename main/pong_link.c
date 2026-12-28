@@ -1,4 +1,5 @@
 #include "pong_link.h"
+#include "pong_model.h"
 
 #include "demo_radio.h"
 #include "esp_log.h"
