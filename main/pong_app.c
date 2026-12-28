@@ -40,16 +40,10 @@ static uint8_t s_game_id;
 static uint8_t s_last_sent_x;
 static bool s_link_up;
 
-static void enqueue_input(bsp_btn_t btn, bsp_btn_ev_t ev)
+void pong_app_enqueue_input(bsp_btn_t btn, bsp_btn_ev_t ev)
 {
     input_event_t in = { .btn = btn, .ev = ev };
     if (s_input_q != NULL) (void)xQueueSend(s_input_q, &in, 0);
-}
-
-static void on_key(bsp_btn_t btn, bsp_btn_ev_t ev, void *user)
-{
-    (void)user;
-    enqueue_input(btn, ev);
 }
 
 static void back_to_menu(void)
@@ -272,8 +266,6 @@ void pong_app_start(void)
     };
     ESP_ERROR_CHECK(esp_timer_create(&timer_args, &s_tick));
     ESP_ERROR_CHECK(esp_timer_start_periodic(s_tick, TICK_MS * 1000));
-
-    ESP_ERROR_CHECK(bsp_button_init(on_key, NULL));
 
     pong_ui_init();
     pong_ui_show_menu(s_menu_sel);
