@@ -189,12 +189,17 @@ static void link_task(void *arg)
             close_socket(&s_socket);
             s_socket = fd;
 
+            // 对端真正接入后再通知一次应用,好在活链路上补发握手。
+            post_simple(PONG_LINK_EV_UP);
+
             struct timeval tv;
             tv.tv_sec = PONG_RX_TIMEOUT_MS / 1000;
             tv.tv_usec = (PONG_RX_TIMEOUT_MS % 1000) * 1000;
             lwip_setsockopt(s_socket, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
 
             pong_parser_init(&s_parser);
+            // 新对端接入后再发一次握手招呼，否则主机会错过这一轮打招呼。
+            post_simple(PONG_LINK_EV_UP);
             recv_loop(s_socket);
             close_socket(&s_socket);
             post_simple(PONG_LINK_EV_LOST);

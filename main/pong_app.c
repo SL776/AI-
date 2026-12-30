@@ -160,6 +160,13 @@ static void handle_input(const input_event_t *in)
         return;
     }
 
+    // 等待、对战、结算任一状态下,长按确定键都退回菜单。
+    if (in->btn == BSP_BTN_OK && in->ev == BSP_BTN_LONG) {
+        pong_link_send_leave();
+        back_to_menu();
+        return;
+    }
+
     if (s_state == APP_OVER) {
         if (in->btn == BSP_BTN_OK && in->ev == BSP_BTN_CLICK) {
             s_game_id++;
