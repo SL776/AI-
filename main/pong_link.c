@@ -138,7 +138,12 @@ static void recv_loop(int fd)
     uint8_t buf[PONG_PROTO_FRAME_MAX];
     while (s_running) {
         int n = lwip_recv(fd, buf, sizeof(buf), 0);
-        if (n <= 0) {
+        if (n == 0) {
+            break; // 对方正常关闭连接
+        }
+        if (n < 0) {
+            // 收超时只是这一小段时间没数据，不等于断线；真正的错误才退出。
+            if (errno == EAGAIN || errno == EWOULDBLOCK) continue;
             break;
         }
         for (int i = 0; i < n; i++) {

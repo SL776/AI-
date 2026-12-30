@@ -38,6 +38,7 @@ static pong_model_t s_model;
 static uint8_t s_menu_sel;
 static uint8_t s_game_id;
 static uint8_t s_last_sent_x;
+static uint8_t s_heartbeat_ticks;
 static bool s_link_up;
 
 void pong_app_enqueue_input(bsp_btn_t btn, bsp_btn_ev_t ev)
@@ -59,6 +60,7 @@ static void begin_play(void)
     pong_model_reset(&s_model, PONG_SIDE_TOP);
     s_state = APP_PLAY;
     s_last_sent_x = s_model.bottom_x;
+    s_heartbeat_ticks = 0;
     pong_ui_show_play();
 }
 
@@ -218,8 +220,11 @@ static void tick(void)
             pong_sound_tone(180, 300);
         }
     } else {
-        if (s_model.bottom_x != s_last_sent_x) {
+        // 球拍位置变了立刻上报；没动也定期发一帧心跳，让主机知道链路还活着。
+        s_heartbeat_ticks++;
+        if (s_model.bottom_x != s_last_sent_x || s_heartbeat_ticks >= 40) {
             s_last_sent_x = s_model.bottom_x;
+            s_heartbeat_ticks = 0;
             pong_link_send_paddle(s_model.bottom_x);
         }
     }
